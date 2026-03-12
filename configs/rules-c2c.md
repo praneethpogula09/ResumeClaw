@@ -8,13 +8,13 @@ These rules are MANDATORY and must be followed without exception when generating
 
 | Section | Exact Count |
 |---------|-------------|
-| Professional Summary | 5 bullets |
-| C1 — Bank of America | 20 bullets |
-| C2 — Johnson & Johnson | 15 bullets |
-| C3 — lululemon | 8 bullets |
-| C4 — Flipkart | 5 bullets |
+| Professional Summary | 25 bullets |
+| C1 — Bank of America | 27 bullets |
+| C2 — Johnson & Johnson | 20 bullets |
+| C3 — lululemon | 18 bullets |
+| C4 — Flipkart | 10 bullets |
 | C5 — BYJU'S | 5 bullets |
-| **Total experience bullets** | **53** |
+| **Total experience bullets** | **105** |
 
 Do not generate more or fewer bullets than specified. Count before outputting.
 

@@ -2,9 +2,9 @@
 build_docx.py — Convert tailored resume markdown to .docx
 
 Usage:
-    python scripts/build_docx.py                        # reads resume_draft.md
-    python scripts/build_docx.py --company Google       # names output resume_Google_20260312.docx
-    python scripts/build_docx.py --input my_resume.md   # custom input file
+    python scripts/build_docx.py                        # reads output/resume_draft.md, saves to output/
+    python scripts/build_docx.py --company Google       # saves as output/resume_Google_20260312.docx
+    python scripts/build_docx.py --input my_resume.md   # custom input file (output location still output/)
 
 Requirements:
     pip install python-docx markdown
@@ -25,21 +25,24 @@ except ImportError:
     sys.exit(1)
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "output")
 TEMPLATE_PATH = os.path.join(PROJECT_ROOT, "templates", "resume-template.docx")
-DRAFT_PATH = os.path.join(PROJECT_ROOT, "resume_draft.md")
+DRAFT_PATH = os.path.join(OUTPUT_DIR, "resume_draft.md")
 
 
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--company", default="", help="Company name for output filename")
     p.add_argument("--input", default=DRAFT_PATH, help="Input markdown file path")
+    p.add_argument("--font", default="Calibri", choices=["Calibri", "Times New Roman"],
+                   help="Font family (default: Calibri)")
     return p.parse_args()
 
 
 def read_markdown(path):
     if not os.path.exists(path):
         print(f"Input file not found: {path}")
-        print("Save the tailored resume from chat as 'resume_draft.md' in the project root first.")
+        print("Save the tailored resume from chat as 'resume_draft.md' in the output/ folder first.")
         sys.exit(1)
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -63,7 +66,7 @@ def apply_section_style(para):
     para.paragraph_format.space_after = Pt(2)
 
 
-def build_docx(md_text, output_path):
+def build_docx(md_text, output_path, font_name="Calibri"):
     # Use template if it exists, otherwise create fresh doc
     if os.path.exists(TEMPLATE_PATH):
         doc = Document(TEMPLATE_PATH)
@@ -82,7 +85,7 @@ def build_docx(md_text, output_path):
 
     # Default style
     style = doc.styles["Normal"]
-    style.font.name = "Calibri"
+    style.font.name = font_name
     style.font.size = Pt(10.5)
 
     lines = md_text.strip().split("\n")
@@ -113,6 +116,20 @@ def build_docx(md_text, output_path):
             run.font.size = Pt(10.5)
             para.paragraph_format.space_before = Pt(4)
             para.paragraph_format.space_after = Pt(0)
+
+        # Environment line — bold label + normal tool list
+        elif line.startswith("**Environment:**"):
+            tools_text = line.replace("**Environment:**", "").strip()
+            para = doc.add_paragraph()
+            label_run = para.add_run("Environment: ")
+            label_run.bold = True
+            label_run.font.size = Pt(9.5)
+            label_run.font.name = font_name
+            tools_run = para.add_run(tools_text)
+            tools_run.font.size = Pt(9.5)
+            tools_run.font.name = font_name
+            para.paragraph_format.space_before = Pt(2)
+            para.paragraph_format.space_after = Pt(4)
 
         # Bold line (date ranges, tech stacks under projects)
         elif line.startswith("**") and line.endswith("**"):
@@ -171,12 +188,15 @@ def main():
     args = parse_args()
     md_text = read_markdown(args.input)
 
+    # Ensure output directory exists
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     date_str = datetime.now().strftime("%Y%m%d")
     company_part = f"_{args.company}" if args.company else ""
     output_filename = f"resume{company_part}_{date_str}.docx"
-    output_path = os.path.join(PROJECT_ROOT, output_filename)
+    output_path = os.path.join(OUTPUT_DIR, output_filename)
 
-    build_docx(md_text, output_path)
+    build_docx(md_text, output_path, font_name=args.font)
 
 
 if __name__ == "__main__":

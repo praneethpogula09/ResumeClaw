@@ -194,9 +194,9 @@ Output the complete resume as markdown in this exact order:
 
 ## Step 4 — Generate .docx
 
-1. Save the approved resume markdown as `resume_draft.md` in the project root.
+1. Save the approved resume markdown as `resume_draft.md` in the `output/` folder.
 2. Run: `python scripts/build_docx.py`
-3. Report the output filename to the user.
+3. Report the output location to the user: `output/resume_YYYYMMDD.docx`
 
 ---
 
